@@ -2,6 +2,8 @@
 
 A modern web app to search and browse public photos from the [Flickr public feed](https://www.flickr.com/services/feeds/docs/photos_public/). The project is organized as a small microservices-oriented monorepo with an API gateway, a search service, a media caching layer, and a React frontend.
 
+**Live demo (GitHub Pages):** <https://anujsaxenadev.github.io/Flickr-Photo-Search/>
+
 ![Flickr Photo Search](docs/screenshot.png)
 
 ## Architecture
@@ -146,6 +148,8 @@ Copy `.env.example` to `.env` and change values as needed. Services load the roo
 ## GitHub Pages (static demo)
 
 The default local mode uses the gateway and microservices. For GitHub Pages, the frontend can run as a static site that calls the Flickr public feed directly with JSONP. This mode needs no backend.
+
+Live site: <https://anujsaxenadev.github.io/Flickr-Photo-Search/>
 
 - Static mode turns on when `VITE_STATIC_DEMO=true`, or when a production build is deployed under a subpath (such as `/Flickr-Photo-Search/`) without `VITE_API_BASE_URL`.
 - In static mode, searches call the Flickr public feed directly, and images load from Flickr image URLs instead of the media proxy.
