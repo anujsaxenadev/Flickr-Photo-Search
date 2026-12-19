@@ -61,10 +61,10 @@ npm run dev -w @flickr/frontend   # http://127.0.0.1:5173, proxies /api to :4000
 
 ## GitHub Pages
 
-The workflow `.github/workflows/pages.yml` builds `frontend` with `VITE_STATIC_DEMO=true` and `VITE_BASE_PATH=/Flickr-Photo-Search/`, then deploys `frontend/dist` on pushes to `main` or manual runs. Set **Settings > Pages > Source** to **GitHub Actions**.
+The workflow `.github/workflows/pages.yml` builds `frontend` with `VITE_STATIC_DEMO=true` and `VITE_BASE_PATH=/Flickr-Photo-Search/` on pushes to `main` or `master` (or manual runs). It deploys `frontend/dist` through GitHub Pages Actions and also copies the build (`index.html`, `assets/`, `.nojekyll`) to the repository root, so the default branch-based Pages source serves the app.
 
 ```bash
-# Build and preview the static demo locally
+# Build and preview the static demo locally (serves at /Flickr-Photo-Search/)
 VITE_STATIC_DEMO=true VITE_BASE_PATH=/Flickr-Photo-Search/ npm run build -w @flickr/frontend
 npm exec -w @flickr/frontend -- vite preview --base /Flickr-Photo-Search/ --host 127.0.0.1 --port 4173
 ```
