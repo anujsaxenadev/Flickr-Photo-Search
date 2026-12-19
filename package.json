@@ -1,0 +1,33 @@
+{
+  "name": "flickr-photo-search",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Flickr Photo Search - microservices-oriented photo search app",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build -w @flickr/shared && npm run build -w @flickr/search-service && npm run build -w @flickr/media-service && npm run build -w @flickr/gateway && npm run build -w @flickr/frontend",
+    "start": "node scripts/start.mjs",
+    "dev": "npm run build && node scripts/start.mjs",
+    "typecheck": "npm run build",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "check": "npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.10.0",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
