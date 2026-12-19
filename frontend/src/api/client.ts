@@ -1,3 +1,5 @@
+import { fetchFlickrFeed, staticImageUrl } from './static-provider';
+
 export interface Photo {
   id: string;
   title: string;
@@ -21,8 +23,23 @@ export type MediaSize = 'n' | 'm' | 'z' | 'c' | 'b';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '/api';
 
-/** Build a same-origin URL for the media caching layer. */
+/**
+ * Static demo mode talks to the Flickr public feed directly from the browser.
+ * It is enabled explicitly with VITE_STATIC_DEMO=true, or by a production build
+ * deployed under a subpath (for example GitHub Pages) without VITE_API_BASE_URL.
+ * Local `npm run build` + `npm start` keeps using the gateway because base is `/`.
+ */
+export const STATIC_DEMO =
+  import.meta.env.VITE_STATIC_DEMO === 'true' ||
+  (import.meta.env.PROD && !import.meta.env.VITE_API_BASE_URL && import.meta.env.BASE_URL !== '/');
+
+export function isStaticDemo(): boolean {
+  return STATIC_DEMO;
+}
+
+/** Build an image URL: direct Flickr URL in static mode, media proxy URL otherwise. */
 export function buildMediaUrl(imageUrl: string, size: MediaSize = 'z'): string {
+  if (isStaticDemo()) return staticImageUrl(imageUrl, size);
   const params = new URLSearchParams({ url: imageUrl, size });
   return `${API_BASE}/media/image?${params.toString()}`;
 }
@@ -49,8 +66,19 @@ export class ApiError extends Error {
   }
 }
 
-/** Search photos through the API gateway. Supports cancellation. */
+/** Search photos. Uses the API gateway, or the Flickr feed directly in static mode. */
 export async function searchPhotos(query: string, options: { signal?: AbortSignal; refresh?: boolean } = {}): Promise<SearchResponse> {
+  if (isStaticDemo()) {
+    const clean = query.trim();
+    if (!clean) throw new ApiError('Invalid search query', 400);
+    try {
+      return await fetchFlickrFeed(clean, { signal: options.signal });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
+      throw new ApiError(error instanceof Error ? error.message : 'Cannot reach the Flickr feed.', 0);
+    }
+  }
+
   const params = new URLSearchParams({ q: query });
   if (options.refresh) params.set('refresh', '1');
 

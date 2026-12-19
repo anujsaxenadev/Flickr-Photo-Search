@@ -9,6 +9,7 @@ import { SkeletonGrid } from './components/SkeletonGrid';
 import { usePhotoSearch } from './hooks/usePhotoSearch';
 
 const DEFAULT_QUERY = 'nature';
+const BASE_PATH = import.meta.env.BASE_URL;
 
 function getInitialQuery(): string {
   const fromUrl = new URLSearchParams(window.location.search).get('q')?.trim();
@@ -28,7 +29,7 @@ export default function App() {
       if (!clean) return;
       setInputValue(clean);
       setSelectedIndex(null);
-      window.history.replaceState(null, '', `?q=${encodeURIComponent(clean)}`);
+      window.history.replaceState(null, '', `${BASE_PATH}?q=${encodeURIComponent(clean)}`);
       search(clean, options);
     },
     [search],
@@ -43,7 +44,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Flickr Photo Search home">
+        <a className="brand" href={BASE_PATH} aria-label="Flickr Photo Search home">
           <span className="brand-mark">
             <ApertureIcon className="brand-icon" />
           </span>

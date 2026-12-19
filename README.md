@@ -140,6 +140,33 @@ Copy `.env.example` to `.env` and change values as needed. Services load the roo
 | `MEDIA_MAX_BYTES` | `10485760` | media | Maximum image size in bytes |
 | `MEDIA_ALLOWED_HOSTS` | Flickr static hosts | media | Comma-separated allowed image hostnames |
 | `VITE_API_BASE_URL` | `/api` | frontend | Base path for frontend API requests |
+| `VITE_STATIC_DEMO` | unset | frontend | Set to `true` to query the Flickr public feed directly with JSONP |
+| `VITE_BASE_PATH` | `/` | frontend | Asset base path for the build (for example `/Flickr-Photo-Search/`) |
+
+## GitHub Pages (static demo)
+
+The default local mode uses the gateway and microservices. For GitHub Pages, the frontend can run as a static site that calls the Flickr public feed directly with JSONP. This mode needs no backend.
+
+- Static mode turns on when `VITE_STATIC_DEMO=true`, or when a production build is deployed under a subpath (such as `/Flickr-Photo-Search/`) without `VITE_API_BASE_URL`.
+- In static mode, searches call the Flickr public feed directly, and images load from Flickr image URLs instead of the media proxy.
+- `VITE_BASE_PATH` sets the asset base path. The workflow uses `/Flickr-Photo-Search/`.
+- `.github/workflows/pages.yml` builds `frontend` with `VITE_STATIC_DEMO=true` and `VITE_BASE_PATH=/Flickr-Photo-Search/`, then deploys `frontend/dist` to GitHub Pages on each push to `main` (or by manual run).
+
+To build the static demo locally:
+
+```bash
+VITE_STATIC_DEMO=true VITE_BASE_PATH=/Flickr-Photo-Search/ npm run build -w @flickr/frontend
+npm exec -w @flickr/frontend -- vite preview --base /Flickr-Photo-Search/ --host 127.0.0.1 --port 4173
+```
+
+To try it locally at the root path:
+
+```bash
+VITE_STATIC_DEMO=true npm run build -w @flickr/frontend
+npm run preview -w @flickr/frontend
+```
+
+In the repository settings, set **Pages > Build and deployment > Source** to **GitHub Actions**. The local `npm start` flow on `http://127.0.0.1:4000` stays the default and does not use static mode.
 
 ## API
 
